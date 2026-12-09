@@ -15,6 +15,7 @@
     <a href="#configuration">Configuration</a> &middot;
     <a href="#license">License</a>
   </p>
+  <img src="docs/assets/hero.png" alt="CxE Americas Offsite 2025 Step Tracker screenshot" width="800" />
 </div>
 
 ## Features
