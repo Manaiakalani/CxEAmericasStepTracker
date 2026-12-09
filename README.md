@@ -1,8 +1,21 @@
-# CxE Americas Offsite 2025: Step Tracker
-
-A mobile-first step-tracking web app for the CxE Americas Offsite 2025. Live weather, dark mode, offline support, and team competition, with a Microsoft-inspired visual language.
-
-![Mobile First](https://img.shields.io/badge/Mobile%20First-PWA-blue) ![Team Competition](https://img.shields.io/badge/Team-Competition-green) ![Offline Support](https://img.shields.io/badge/Offline-Ready-orange) ![Live Weather](https://img.shields.io/badge/Live-Weather-lightblue) ![Accessibility](https://img.shields.io/badge/WCAG-2.1%20AA-purple)
+<div align="center">
+  <img src="favicon.svg" alt="CxE Americas Offsite 2025 logo" width="96" />
+  <h1>CxE Americas Offsite 2025: Step Tracker</h1>
+  <p>A mobile-first step-tracking web app for the CxE Americas Offsite 2025. Live weather, dark mode, offline support, and team competition, with a Microsoft-inspired visual language.</p>
+  <p>
+    <img src="https://img.shields.io/badge/Mobile%20First-PWA-blue" alt="Mobile First" />
+    <img src="https://img.shields.io/badge/Team-Competition-green" alt="Team Competition" />
+    <img src="https://img.shields.io/badge/Offline-Ready-orange" alt="Offline Support" />
+    <img src="https://img.shields.io/badge/Live-Weather-lightblue" alt="Live Weather" />
+    <img src="https://img.shields.io/badge/WCAG-2.1%20AA-purple" alt="Accessibility" />
+  </p>
+  <p>
+    <a href="#features">Features</a> &middot;
+    <a href="#quick-start">Quick start</a> &middot;
+    <a href="#configuration">Configuration</a> &middot;
+    <a href="#license">License</a>
+  </p>
+</div>
 
 ## Features
 
