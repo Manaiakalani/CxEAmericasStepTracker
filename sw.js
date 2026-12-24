@@ -1,5 +1,5 @@
 // Enhanced Service Worker for CxE Americas Step Tracker
-const CACHE_VERSION = '2026-01-23-002'; // Update this timestamp when deploying
+const CACHE_VERSION = '2026-12-24-001'; // Update this timestamp when deploying
 const CACHE_NAME = `step-tracker-v${CACHE_VERSION}`;
 const STATIC_CACHE = `step-tracker-static-v${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `step-tracker-dynamic-v${CACHE_VERSION}`;
@@ -28,12 +28,14 @@ const EXTERNAL_RESOURCES = [
     'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css'
 ];
 
-// Cache strategies with TTL (Time To Live)
+// Path-only cache rules. Hostnames must never be matched as though they were paths.
+// Unversioned app resources are revalidated; only explicitly versioned assets use cache-first.
 const CACHE_STRATEGIES = {
-    'cache-first': ['fonts.googleapis.com', 'cdnjs.cloudflare.com'],
-    'network-first': ['api.open-meteo.com'],
     'stale-while-revalidate': ['/', '/index.html', '/script.js', '/styles.css', '/manifest.json']
 };
+
+const STATIC_ASSET_EXTENSION = /\.(?:css|js|mjs|woff2?|ttf|otf|png|jpe?g|gif|svg|webp|avif|ico)$/i;
+const VERSIONED_PATH_SEGMENT = /(?:^|\/)(?:v?\d+\.\d+\.\d+|v\d+|[a-z0-9_-]+-[a-z0-9]{8,})(?:\/|\.|$)/i;
 
 // Cache TTL in milliseconds (1 hour for critical resources)
 const CACHE_TTL = {
@@ -97,18 +99,19 @@ self.addEventListener('fetch', (event) => {
 
 async function handleRequest(request, url) {
     try {
-        // Determine cache strategy based on URL
-        const strategy = getCacheStrategy(url.hostname);
-        
+        const strategy = getCacheStrategy(url, request);
+
         switch (strategy) {
             case 'cache-first':
                 return await cacheFirst(request);
+            case 'network-only':
+                return await networkOnly(request);
             case 'network-first':
                 return await networkFirst(request);
             case 'stale-while-revalidate':
                 return await staleWhileRevalidate(request);
             default:
-                return await cacheFirst(request);
+                return await networkFirst(request);
         }
     } catch (error) {
         console.error('Fetch handler error:', error);
@@ -116,13 +119,60 @@ async function handleRequest(request, url) {
     }
 }
 
-function getCacheStrategy(hostname) {
-    for (const [strategy, hosts] of Object.entries(CACHE_STRATEGIES)) {
-        if (hosts.some(host => hostname.includes(host))) {
+function getCacheStrategy(url, request) {
+    if (isApiRequest(url)) {
+        return 'network-only';
+    }
+
+    if (request.mode === 'navigate' || request.destination === 'document') {
+        return 'network-first';
+    }
+
+    if (isVersionedStaticAsset(url)) {
+        return 'cache-first';
+    }
+
+    for (const [strategy, patterns] of Object.entries(CACHE_STRATEGIES)) {
+        if (patterns.some(pattern => matchesPath(url.pathname, pattern))) {
             return strategy;
         }
     }
-    return 'cache-first';
+
+    // Unknown and unversioned resources must not become permanently cached.
+    return 'network-first';
+}
+
+function matchesPath(pathname, pattern) {
+    if (pattern.endsWith('*')) {
+        return pathname.startsWith(pattern.slice(0, -1));
+    }
+    return pathname === pattern;
+}
+
+function isApiRequest(url) {
+    return url.hostname === 'api.open-meteo.com' ||
+        url.hostname === 'supabase.co' ||
+        url.hostname.endsWith('.supabase.co') ||
+        url.pathname.startsWith('/api/') ||
+        url.pathname.startsWith('/rest/v1/') ||
+        url.pathname.startsWith('/auth/v1/') ||
+        url.pathname.startsWith('/functions/v1/') ||
+        url.pathname.startsWith('/realtime/v1/');
+}
+
+function isVersionedStaticAsset(url) {
+    if (!STATIC_ASSET_EXTENSION.test(url.pathname)) {
+        return false;
+    }
+
+    return VERSIONED_PATH_SEGMENT.test(url.pathname) ||
+        url.searchParams.has('v') ||
+        url.searchParams.has('version');
+}
+
+async function networkOnly(request) {
+    // API responses may contain private or time-sensitive data. Never read or write Cache Storage.
+    return await fetch(request, { cache: 'no-store' });
 }
 
 async function cacheFirst(request) {
@@ -234,7 +284,8 @@ async function setCacheTimestamp(key, timestamp) {
 }
 
 function isCriticalResource(url) {
-    return CRITICAL_RESOURCES.some(resource => url.includes(resource));
+    const pathname = new URL(url, self.location.origin).pathname;
+    return CRITICAL_RESOURCES.some(resource => matchesPath(pathname, resource));
 }
 
 async function handleFallback(request) {
@@ -247,8 +298,14 @@ async function handleFallback(request) {
         });
     }
     
-    // Return empty response for other requests
-    return new Response('', { status: 204 });
+    // A non-navigation failure must remain an explicit error, not a successful empty response.
+    return new Response('Offline - Please check your connection', {
+        status: 503,
+        headers: {
+            'Content-Type': 'text/plain',
+            'Cache-Control': 'no-store'
+        }
+    });
 }
 
 // Activate event - enhanced cache management
