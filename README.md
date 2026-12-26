@@ -1,7 +1,8 @@
 <div align="center">
   <img src="favicon.svg" alt="CxE Americas Offsite 2025 logo" width="96" />
   <h1>CxE Americas Offsite 2025: Step Tracker</h1>
-  <p>A mobile-first step-tracking web app for the CxE Americas Offsite 2025. Live weather, dark mode, offline support, and team competition, with a Microsoft-inspired visual language.</p>
+  <p><strong>Track daily steps and compete across 9 teams at the CxE Americas Offsite 2025 — live leaderboards, weather, dark mode, and offline PWA support in one mobile-first web app.</strong></p>
+  <p>Built with HTML, CSS, vanilla JavaScript, and Supabase, with a Microsoft-inspired visual language and a React admin console.</p>
   <p>
     <img src="https://img.shields.io/badge/Mobile%20First-PWA-blue" alt="Mobile First" />
     <img src="https://img.shields.io/badge/Team-Competition-green" alt="Team Competition" />
@@ -17,6 +18,10 @@
   </p>
   <img src="docs/assets/hero.png" alt="CxE Americas Offsite 2025 Step Tracker screenshot" width="800" />
 </div>
+
+> **Live demo:** no hosted demo is currently published. The previous Azure Static Web Apps site has been retired; run the app locally with the steps below.
+
+**Keywords:** step tracker · team step challenge · CxE Americas Offsite 2025 · leaderboard · PWA · offline · Supabase · Open-Meteo · dark mode · accessibility · Microsoft-inspired
 
 ## Features
 
@@ -70,6 +75,14 @@ Open `/live-display/` for a presentation view. It refreshes every 30 seconds; a 
 - Safari: Share → Add to Home Screen
 - Mobile: “Add to Home Screen” prompt
 
+## Tech stack
+
+- **Main app:** HTML5, CSS3, vanilla JavaScript (no build step), service worker + web app manifest for offline/PWA support
+- **Data:** Supabase PostgreSQL (via the Supabase JS client) with `localStorage` fallback
+- **Admin console:** React + shadcn/ui SPA, pre-built into `admin/dist/`
+- **Integrations:** Open-Meteo weather API, Font Awesome 6, Inter (Google Fonts)
+- **Testing:** Playwright E2E across Chromium, Firefox, WebKit, and mobile profiles
+
 ## Hosting
 
 This is a static site (HTML/CSS/JS) plus a pre-built admin bundle in `admin/dist/`. Serve the repository root from any static host.
@@ -106,6 +119,15 @@ Current release: **v2.4.1**: Testing & Polish Edition (23 January 2026). Full no
 | **2.0.0** | 2025-08-28 | Weather API, dark mode, PWA, Spotify |
 | **1.5.0** | 2025-08-27 | Challenges, activity widget |
 | **1.0.0** | 2025-08-26 | Initial release |
+
+## Contributing
+
+Issues and pull requests are welcome.
+
+1. Fork the repository and create a feature branch.
+2. Keep the service worker cache version bumped when changing cached assets, and preserve the existing accessibility and XSS-sanitization behavior.
+3. Run `npm run test:e2e` (or at least the Chromium project) before opening a PR.
+4. Never commit Supabase service-role keys or admin credentials.
 
 ## License
 
